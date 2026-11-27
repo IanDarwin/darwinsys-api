@@ -65,10 +65,10 @@
 
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-engine</artifactId>
+			<artifactId>junit-jupiter</artifactId>
 			<version>${junit5.version}</version>
-			<!-- Do not change this scope to test unless you exclude the testing/ directory -->
-			<scope>compile</scope>
+			<!-- Minor misuse of 'provided' - user will provide it if needed-->
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
