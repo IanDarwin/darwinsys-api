@@ -28,6 +28,24 @@ public class DigestUtils {
 		}
 	}
 
+	public static String sha256(String data) {
+		byte[] bytes = data.getBytes();
+		try {
+			MessageDigest md = 
+				(MessageDigest) MessageDigest.getInstance("SHA256");
+			md.update(bytes, 0, bytes.length);	// digest it
+
+			// Digest the credentials.
+			byte[] digest = md.digest();
+
+			// return as hex string.
+			return toHex(digest);
+
+		} catch (NoSuchAlgorithmException e) {
+			throw new RuntimeException(e.toString());
+		}
+	}
+
 	private static final char byteToHex[] = {
 		'0', '1', '2', '3', '4', '5', '6', '7',
 		'8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
