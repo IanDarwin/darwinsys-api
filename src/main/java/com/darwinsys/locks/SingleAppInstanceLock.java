@@ -111,7 +111,8 @@ public class SingleAppInstanceLock {
 							throw new RuntimeException("I/O error in watch event handler: " + ex, ex);
 						}
 					} else {
-						log.log(System.Logger.Level.INFO, String.format("Not for us! %s != %s\n", fileName, lockFile.getFileName()));
+						log.log(System.Logger.Level.INFO,
+							String.format("Not for us! %s != %s\n", fileName, lockFile.getFileName()));
 					}
 				}
 				key.reset();
