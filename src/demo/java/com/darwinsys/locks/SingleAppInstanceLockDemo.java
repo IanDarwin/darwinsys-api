@@ -27,7 +27,7 @@ public class SingleAppInstanceLockDemo {
             System.out.println("Would open file " + path);
         };
 
-		if (SingleAppInstanceLock.lockInstance(MAILBOX_FILENAME, "abc.txt", opener)) {
+		if (SingleAppInstanceLock.lockInstance(MAILBOX_FILENAME, opener)) {
 			System.out.println( "We're first! Holding the SingleAppInstanceLock");
 		} else {
 			try {

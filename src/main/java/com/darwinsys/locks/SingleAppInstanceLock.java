@@ -30,7 +30,7 @@ public class SingleAppInstanceLock {
 	 * @param message The message, usually the name of the file to open in the first instance of the app.
 	 * @param consumer Code to run when a file is modified
 	 */
-	public static boolean lockInstance(final String mailboxFileName, String message, final Consumer<String> consumer) {
+	public static boolean lockInstance(final String mailboxFileName, final Consumer<String> consumer) {
 		try {
 			final Path mboxDir = Path.of(MAILBOX_DIR_PATH);
 			final Path mailboxDirPath = Files.exists(mboxDir) ? mboxDir : Files.createDirectories(mboxDir); // Obviously not createTempDirectory()!
