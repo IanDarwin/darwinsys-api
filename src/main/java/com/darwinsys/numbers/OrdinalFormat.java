@@ -1,9 +1,8 @@
-package com.darwinsys.util;
+package com.darwinsys.numbers;
 
 import java.text.FieldPosition;
 import java.text.NumberFormat;
 import java.text.ParsePosition;
-
 
 /**
  * Ordinal formatted numbers: 1st, 2nd, 3rd, 4th, etc.
@@ -13,7 +12,8 @@ public class OrdinalFormat extends NumberFormat {
 
 	private static final long serialVersionUID = 3256727294604489521L;
 
-	/** Format an int as a human-readable ordinal.
+	/**
+	 * Format an integer as a human-readable ordinal.
 	 * @param iNum the number to be formatted
 	 * @param sb The stringbuffer into which we format
 	 * @param fp As you might expect, this value is ignored; required by inheritance
@@ -22,9 +22,13 @@ public class OrdinalFormat extends NumberFormat {
 	 */
 	// Not an override
 	public StringBuffer format(final long iNum, final StringBuffer sb, final FieldPosition fp) {
-		
+
 		sb.append(iNum);
-		if (iNum % 10 == 1) {
+		if (iNum %11 == 0) {
+			sb.append("th");
+		} else if (iNum % 12 == 0 || iNum % 13 == 0) {
+			sb.append("th");
+		} else if (iNum % 10 == 1) {
 			sb.append("st");
 		} else if (iNum % 10 == 2) {
 			sb.append("nd");
