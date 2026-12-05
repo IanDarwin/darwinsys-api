@@ -18,10 +18,17 @@ public class AnagramFinder {
 	final static String DICT = "/usr/share/dict/words";
 	static List<String> dictWords;
 	static boolean onlyWords;
+	static boolean valid;
 
 	static {
 		try {
-			dictWords = Files.readAllLines(Path.of(DICT));
+			if (!Files.exists(Path.of(DICT))) {
+				System.out.println("WARNING: No " + DICT + " file, can't do anagram");
+				valid = false;
+			}
+			if (valid) {
+				dictWords = Files.readAllLines(Path.of(DICT));
+			}
 		} catch (IOException ex) {
 			throw new ExceptionInInitializerError(
 				"Can't load dict file " + DICT + ": " + ex);
@@ -36,6 +43,9 @@ public class AnagramFinder {
 	}
 
 	public static void main(String[] args) { 
+		if (!valid) {
+			return;
+		}
 		if (args.length == 0) {
 			System.out.println("Usage: AnagramFinder word [...]");
 			System.exit(1);

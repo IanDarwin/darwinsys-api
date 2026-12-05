@@ -17,15 +17,18 @@ public class AnagramFinderTest {
 
 	static boolean onlyWords = true;
 	AnagramFinder finder;
+	static boolean valid;
 
 	@BeforeAll
 	public static void setup() {
 		AnagramFinder finder = new AnagramFinder(onlyWords);
+		valid = finder.valid;
 	}
 
     @Test
 	public void testCat() {
 	System.out.println("--- Test with 'cat' ---");
+		if (!valid) return;
 		var ret = finder.findUniquePermutations("cat");
 		assertEquals(2, ret.size());
         assertTrue(ret.contains("act"));
@@ -34,7 +37,8 @@ public class AnagramFinderTest {
 
     @Test
 	public void testScat() {
-	System.out.println("--- Test with 'scat' ---");
+		if (!valid) return;
+		System.out.println("--- Test with 'scat' ---");
 		var ret = finder.findUniquePermutations("scat");
         System.out.println("ret = " + ret);
         assertEquals(2, ret.size());
@@ -47,6 +51,7 @@ public class AnagramFinderTest {
 
     @Test
 	public void testMedium() {
+		if (!valid) return;
         System.out.println("--- Test with 'listen' ---");
         var ret = finder.findUniquePermutations("listen");
         assertEquals(Set.of("enlist", "listen", "silent", "tinsel"), ret);
@@ -54,6 +59,7 @@ public class AnagramFinderTest {
 
     @Test
 	public void testEmptyAndNull() {
+		if (!valid) return;
         System.out.println("--- Test with empty string and null ---");
         assertThrows(IllegalArgumentException.class,
                 () -> finder.findUniquePermutations(""));
