@@ -1,6 +1,7 @@
 package com.darwinsys.locks;
 
 import static java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY;
+import static java.nio.file.StandardWatchEventKinds.OVERFLOW;
 
 import java.io.*;
 import static java.lang.System.Logger.Level.*;
@@ -27,7 +28,6 @@ public class SingleAppInstanceLock {
 	 * @author Original version of lockInstance method by Robert at https://stackoverflow.com/a/2002948
 	 * Retrieved 2026-12-01, License - CC BY-SA 4.0
 	 * @param mailboxFileName An app-specific filename to use for locking.
-	 * @param message The message, usually the name of the file to open in the first instance of the app.
 	 * @param consumer Code to run when a file is modified
 	 */
 	public static boolean lockInstance(final String mailboxFileName, final Consumer<String> consumer) {
@@ -87,35 +87,48 @@ public class SingleAppInstanceLock {
 		lockFileDir.register(watcher, watchKinds);
 		Runnable setupInner = () -> {
 			while (!done) {
-                WatchKey key = null;
-                try {
-                    key = watcher.take();	// Blocking
-                } catch (InterruptedException e) {
-                    throw new RuntimeException("Unexpected InterruptedException" + e, e);
-                }
-                for (WatchEvent<?> e : key.pollEvents()) {
-					String fileName = e.context().toString();
-                    log.log(INFO, "Saw event " + e.kind() + " on " + fileName);
-					if (fileName.equals(lockFile.getFileName().toString())) {
-						log.log(TRACE, "Got a message/request!");
-						try {
-							Path path = Path.of(MAILBOX_DIR_PATH, lockFile.getFileName().toString());
-							System.out.println("Reading mailbox " + path + " of size " + Files.size(path));
+				final WatchKey key;
+				try {
+					key = watcher.take();	// Blocking
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					log.log(WARNING, "Mailbox watcher interrupted; no longer watching " + lockFile);
+					return;
+				}
+				for (WatchEvent<?> e : key.pollEvents()) {
+					// This runs under submit(), which discards exceptions: one uncaught
+					// exception here would silently end the loop, and with it the mailbox.
+					try {
+						if (e.kind() == OVERFLOW) {	// Events were lost; there is no context()
+							log.log(WARNING, "Mailbox watcher overflow");
+							continue;
+						}
+						String fileName = e.context().toString();
+						log.log(INFO, "Saw event " + e.kind() + " on " + fileName);
+						if (fileName.equals(lockFile.getFileName().toString())) {
+							log.log(TRACE, "Got a message/request!");
 							// Do NOT use Files.read*() here, closing a second descriptor drops the file lock
 							randomAccessFile.seek(0);
 							byte[] bytes = new byte[(int) randomAccessFile.length()];
 							randomAccessFile.readFully(bytes);
 							String message = new String(bytes, StandardCharsets.UTF_8);
+							if (message.isEmpty()) {
+								// A sender that truncates then writes causes an event in between
+								log.log(TRACE, "Empty mailbox (sender mid-write?), ignoring");
+								continue;
+							}
 							consumer.accept(message);
-						} catch (IOException ex) {
-							throw new RuntimeException("I/O error in watch event handler: " + ex, ex);
+						} else {
+							log.log(INFO, String.format("Not for us! %s != %s", fileName, lockFile.getFileName()));
 						}
-					} else {
-						log.log(System.Logger.Level.INFO,
-							String.format("Not for us! %s != %s\n", fileName, lockFile.getFileName()));
+					} catch (Exception ex) {
+						log.log(ERROR, "Error handling mailbox event; still watching", ex);
 					}
 				}
-				key.reset();
+				if (!key.reset()) {
+					log.log(WARNING, "Mailbox directory no longer watchable: " + lockFileDir);
+					return;
+				}
 			}
 		};
 		Executors.newSingleThreadExecutor().submit(setupInner);
