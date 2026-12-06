@@ -9,12 +9,16 @@
 	<packaging>jar</packaging>
 	<inceptionYear>1995</inceptionYear>
 
-	<!-- The configured plugins let us do
+	<!-- Releases published via the Sonatype Central Portal (not the old, (re)tired OSSRH)):
 	 mvn release:clean release:prepare
 	 This creates the release, now to upload it:
 	 mvn -Prelease -DskipTests -Dmaven.test.skip release:perform
 	 As of 2024 this needs some "opens" so use ./try
 	 Add in -DdryRun=true to check it before you run it.
+
+	 Requires in ~/.m2/settings.xml a <server> with id "central" whose
+	 username/password are a Central Portal *user token* (generated at
+	 https://central.sonatype.com/account), plus your GPG setup (gpg.keyname).
 	 -->
 
 	<name>DarwinSys API</name>
@@ -22,18 +26,18 @@
 		Ian Darwin's assorted Java stuff,
 		assembled as an API.
 	</description>
-	<url>http://darwinsys.com/darwinsys-api/</url>
+	<url>https://darwinsys.com/darwinsys-api/</url>
 	<licenses>
 		<license>
 		<name>BSD 2-Clause "New" or "Revised" license</name>
-		<url>http://opensource.org/licenses/BSD-2-Clause</url>
+		<url>https://opensource.org/licenses/BSD-2-Clause</url>
 		<distribution>repo</distribution>
 		</license>
 	</licenses>
 	<scm>
 		<connection>scm:git:git@github.com:IanDarwin/darwinsys-api.git</connection>
 		<developerConnection>scm:git:git@github.com:IanDarwin/darwinsys-api.git</developerConnection>
-		<url>git@github.com:IanDarwin/darwinsys-api.git</url>
+		<url>https://github.com/IanDarwin/darwinsys-api</url>
 	  <tag>darwinsys-api-1.7.4</tag>
   </scm>
 	<developers>
@@ -152,61 +156,46 @@
 	</reporting>
 
 	<!-- The only profile we use is for releases. -->
-		<profiles>
-			<profile> 
+	<profiles>
+		<profile>
 			<id>release</id>
-			<distributionManagement>
-				<snapshotRepository>
-					<id>ossrh</id>
-					<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-				</snapshotRepository>
-				<repository>
-					<id>ossrh</id>
-					<url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-				</repository>
-			</distributionManagement>
+			<!--
+			No <distributionManagement> needed: the central-publishing-maven-plugin
+			below uploads to the Central Portal itself. The old OSSRH URLs
+			(oss.sonatype.org) were shut down in June 2025.
+			-->
 			<build>
-			<pluginManagement>
 				<plugins>
+					<!-- Uploads the signed bundle to the Central Portal during 'deploy' -->
 					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-javadoc-plugin</artifactId>
-						<version>3.3.1</version>
-						<configuration>
-							<failOnError>false</failOnError>
-							<useStandardDocletOptions>false</useStandardDocletOptions>
-						</configuration>
-					</plugin>
-				</plugins>
-			</pluginManagement>
-				<plugins>
-					<plugin>
-						<groupId>org.sonatype.plugins</groupId>
-						<artifactId>nexus-staging-maven-plugin</artifactId>
-						<version>1.6.13</version>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<version>0.9.0</version><!-- check for newer -->
 						<extensions>true</extensions>
 						<configuration>
-							<serverId>ossrh</serverId>
-							<nexusUrl>https://oss.sonatype.org/</nexusUrl>
-							<autoReleaseAfterClose>true</autoReleaseAfterClose>
+							<!-- Matches the <server><id> in settings.xml -->
+							<publishingServerId>central</publishingServerId>
+							<!-- Replaces nexus-staging's autoReleaseAfterClose -->
+							<autoPublish>true</autoPublish>
+							<!-- Block until Central has finished publishing -->
+							<waitUntil>published</waitUntil>
 						</configuration>
 					</plugin>
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-release-plugin</artifactId>
-						<version>2.5.3</version>
+						<version>3.1.1</version>
 						<configuration>
 							<autoVersionSubmodules>true</autoVersionSubmodules>
-							<useReleaseProfile>false</useReleaseProfile>
 							<releaseProfiles>release</releaseProfiles>
-							<mavenExecutorId>forked-path</mavenExecutorId>
 							<goals>deploy</goals>
 						</configuration>
 					</plugin>
+					<!-- Central requires a sources jar... -->
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-source-plugin</artifactId>
-						<version>3.2.0</version>
+						<version>3.3.1</version>
 						<executions>
 							<execution>
 								<id>attach-sources</id>
@@ -216,32 +205,34 @@
 							</execution>
 						</executions>
 					</plugin>
+					<!-- ...and a javadoc jar -->
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-javadoc-plugin</artifactId>
-						<version>3.2.0</version>
+						<version>3.11.2</version>
 						<configuration>
 							<failOnError>false</failOnError>
 							<show>protected</show>
 							<use>false</use>
 							<source>${javase.version}</source>
 							<links>
-								<link>http://docs.oracle.com/javase/11/docs/api/</link>
+								<link>https://docs.oracle.com/en/java/javase/17/docs/api/</link>
 							</links>
 						</configuration>
 						<executions>
-						<execution>
-							<id>attach-javadocs</id>
-							<goals>
-								<goal>jar</goal>
-							</goals>
-						</execution>
+							<execution>
+								<id>attach-javadocs</id>
+								<goals>
+									<goal>jar</goal>
+								</goals>
+							</execution>
 						</executions>
 					</plugin>
+					<!-- ...and GPG signatures on everything -->
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-gpg-plugin</artifactId>
-						<version>3.0.1</version>
+						<version>3.2.7</version>
 						<executions>
 							<execution>
 								<id>sign-artifacts</id>
@@ -258,6 +249,6 @@
 					</plugin>
 				</plugins>
 			</build>
-			</profile>
+		</profile>
 	</profiles>
 </project>
