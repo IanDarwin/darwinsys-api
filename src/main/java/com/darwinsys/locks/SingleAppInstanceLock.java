@@ -33,12 +33,14 @@ public class SingleAppInstanceLock {
 	public static boolean lockInstance(final String mailboxFileName, final Consumer<String> consumer) {
 		try {
 			final Path mboxDir = Path.of(MAILBOX_DIR_PATH);
-			final Path mailboxDirPath = Files.exists(mboxDir) ? mboxDir : Files.createDirectories(mboxDir); // Obviously not createTempDirectory()!
+			final Path mailboxDirPath = Files.exists(mboxDir) ?
+				mboxDir : 
+				Files.createDirectories(mboxDir); // Obviously not createTempDirectory()!
 			mailboxFile = mailboxDirPath.resolve(mailboxFileName);
 			log.log(TRACE, "Mailbox file path is = " + mailboxFile);
 			// RandomeAccessFile - constructor opens file if it exists, only creates first time.
 			randomAccessFile = new RandomAccessFile(mailboxFile.toFile(), "rw");
-			fileLock = randomAccessFile.getChannel().tryLock();
+			fileLock = randomAccessFile.getChannel().tryLock(Long.MAX_VALUE - 1, 1, false);
 			if (fileLock != null) {    // We are the first instance.
 				Runtime.getRuntime().addShutdownHook(new Thread() { // Ancient API, requires its own Thread
 					public void run() {
