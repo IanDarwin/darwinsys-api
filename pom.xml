@@ -38,7 +38,7 @@
 		<connection>scm:git:git@github.com:IanDarwin/darwinsys-api.git</connection>
 		<developerConnection>scm:git:git@github.com:IanDarwin/darwinsys-api.git</developerConnection>
 		<url>https://github.com/IanDarwin/darwinsys-api</url>
-		<tag>darwinsys-api-1.9.4</tag>
+		<tag>darwinsys-api-y</tag>
   </scm>
 	<developers>
 		<developer>
