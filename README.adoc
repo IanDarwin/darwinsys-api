@@ -31,8 +31,7 @@ for more information on the book which accompanies this source code.
 The codebase has been together for years,
 and has somewhat grown like topsy, so Flopsy may be lopping
 off some of its leaves as time goes by.
-He will try to avoid
-breaking any of the projects that uses it; if he does so, please
+He will try to avoid breaking any of the projects that uses it; if he does so, please
 get in touch in the usual way(s).
 The following have been lopped off recently:
 
@@ -43,7 +42,7 @@ The following have been lopped off recently:
 * util.PhoneNumberUtil - overlapped with tel.DialWords, so merged into it.
 
 Java 17 (JDK 1.17) is now the minimum to build and use this API.
-For older releases, either stay on checkout 1.5.x, or just upgrade your JDK.
+For older releases, either stay on checkout 1.5.x, or (more sensibly) just upgrade your JDK.
 
 .*Build*
 image:http://img.shields.io/badge/license-BSD2-green.svg[link="http://github.com/IanDarwin/darwinsys-api"]
@@ -70,12 +69,7 @@ test.DBPassword=testPassword
 
 == TODO
 
-CalendarEvent:
-
-* get tests working
-* finish two newCalendarEvent methods
-
-JPMS-ify (i.e., modularize) everything. Good luck.
+The TODO list is now in the Github repo under "Issues". 
 
 Cheers
 
