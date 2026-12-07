@@ -4,7 +4,7 @@
 
 	<groupId>com.darwinsys</groupId>
 	<artifactId>darwinsys-api</artifactId>
-	<version>1.9.5-SNAPSHOT</version>
+	<version>1.9.4-SNAPSHOT</version>
 
 	<packaging>jar</packaging>
 	<inceptionYear>1995</inceptionYear>
@@ -159,36 +159,33 @@
 	<profiles>
 		<profile>
 			<id>release</id>
-			<!--
-			No <distributionManagement> needed: the central-publishing-maven-plugin
-			below uploads to the Central Portal itself. The old OSSRH URLs
-			(oss.sonatype.org) were shut down in June 2025.
-			-->
 			<build>
 				<plugins>
-					<!-- Uploads the signed bundle to the Central Portal during 'deploy' -->
 					<plugin>
 						<groupId>org.sonatype.central</groupId>
 						<artifactId>central-publishing-maven-plugin</artifactId>
-						<version>0.9.0</version><!-- check for newer -->
-						<extensions>true</extensions>
+						<version>0.9.0</version>
+						<executions>
+							<execution>
+								<id>publish-to-central</id>
+								<phase>deploy</phase>
+								<goals>
+									<goal>publish</goal>
+								</goals>
+							</execution>
+						</executions>
 						<configuration>
-							<!-- Matches the <server><id> in settings.xml -->
 							<publishingServerId>central</publishingServerId>
-							<!-- Replaces nexus-staging's autoReleaseAfterClose -->
 							<autoPublish>true</autoPublish>
-							<!-- Block until Central has finished publishing -->
 							<waitUntil>published</waitUntil>
 						</configuration>
 					</plugin>
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-release-plugin</artifactId>
-						<version>3.3.1</version>
+						<artifactId>maven-deploy-plugin</artifactId>
+						<version>3.1.4</version>
 						<configuration>
-							<autoVersionSubmodules>true</autoVersionSubmodules>
-							<releaseProfiles>release</releaseProfiles>
-							<goals>deploy</goals>
+							<skip>true</skip>
 						</configuration>
 					</plugin>
 					<!-- Central requires a sources jar... -->
