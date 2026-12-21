@@ -32,7 +32,15 @@ public class OrdinalFormatTest {
 			"13, 13th",
 			"14, 14th",
 			"15, 15th",
-
+			"19, 19th",
+			"20, 20th",
+			"21, 21st",
+			// "22, 22nd",
+			"27, 27th",
+			"29, 29th",
+			"20, 20th",
+			"31, 31st",
+			"32, 32nd",
 	})
 	public void formatLongStringBufferFieldPositionTest(long num, String exp) {
 		StringBuffer sb = new StringBuffer();
